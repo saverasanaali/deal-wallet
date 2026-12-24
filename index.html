@@ -4,77 +4,121 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#101c35">
-<title>Deal Wallet</title>
+<title>Savera Khan | Deal Wallet</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#f3f6fc;color:#17243d;font-family:Arial,sans-serif}
-header{background:#101c35;color:white;padding:24px 20px 35px}
-.brand{font-size:25px;font-weight:bold}
-.tagline{font-size:13px;color:#c7d3e8;margin-top:7px}
-.container{padding:18px;max-width:600px;margin:auto}
-.balance{background:linear-gradient(135deg,#142d4b,#245a86);color:white;padding:24px;border-radius:20px;box-shadow:0 8px 20px #142d4b25}
-.balance-label{font-size:13px;color:#d4e3f5}
-.amount{font-size:32px;font-weight:bold;margin:12px 0}
-.demo{font-size:12px;color:#d4e3f5}
-.actions{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:20px 0}
-.action{background:white;padding:17px 5px;border-radius:15px;text-align:center;font-size:13px;font-weight:bold;box-shadow:0 3px 12px #142d4b10}
-.action span{display:block;font-size:23px;margin-bottom:8px}
-.section-title{font-size:17px;font-weight:bold;margin:25px 0 12px}
-.card{background:white;padding:18px;border-radius:15px;margin-bottom:12px;box-shadow:0 3px 12px #142d4b0c}
-.card h3{font-size:15px;margin:0 0 8px}
-.card p{font-size:13px;color:#748197;margin:0;line-height:1.6}
-.protection{border-left:4px solid #258b69}
-.footer{text-align:center;color:#8994a5;font-size:12px;padding:25px}
-button{cursor:pointer}
+body{margin:0;background:#f2f5fa;font-family:Arial,sans-serif;color:#142d4b}
+header{background:#142d4b;color:white;padding:25px 20px;text-align:center}
+header h1{margin:0;font-size:27px}
+header p{font-size:13px;color:#d5e2f0}
+main{max-width:420px;margin:30px auto;padding:18px}
+.card{background:white;border-radius:18px;padding:24px;box-shadow:0 5px 20px #142d4b15}
+h2{text-align:center;margin-top:0}
+input{width:100%;padding:14px;margin:9px 0;border:1px solid #ccd5e1;border-radius:10px;font-size:15px}
+button{width:100%;padding:14px;background:#142d4b;color:white;border:0;border-radius:10px;font-weight:bold;margin-top:12px}
+.link{text-align:center;color:#245a86;font-size:14px;margin-top:18px;cursor:pointer}
+#message{text-align:center;font-size:13px;margin-top:12px}
+.hidden{display:none}
+footer{text-align:center;font-size:12px;color:#8994a5;padding:25px}
 </style>
 </head>
 <body>
 <header>
-<div class="brand">Deal Wallet</div>
-<div class="tagline">Your Deals. Your Wallet. Your Control.</div>
+<h1>Savera Khan</h1>
+<p>Your Deals. Your Wallet. Your Control.</p>
 </header>
-<main class="container">
-<div class="balance">
-<div class="balance-label">DEMO WALLET BALANCE</div>
-<div class="amount">PKR 0.00</div>
-<div class="demo">Demo mode – No real money</div>
+<main>
+<div class="card" id="auth">
+<h2 id="heading">Create Account</h2>
+<form id="signupForm">
+<input id="name" placeholder="Full Name" required>
+<input id="email" type="email" placeholder="Email Address" required>
+<input id="password" type="password" placeholder="Password (minimum 6 characters)" minlength="6" required>
+<button type="submit">Create Account</button>
+</form>
+<form id="loginForm" class="hidden">
+<input id="loginEmail" type="email" placeholder="Email Address" required>
+<input id="loginPassword" type="password" placeholder="Password" required>
+<button type="submit">Login</button>
+</form>
+<p class="link" id="switch">Already have an account? Login</p>
+<p class="link" id="forgot">Forgot Password?</p>
+<div id="message"></div>
 </div>
-
-<div class="actions">
-<div class="action"><span>＋</span>Deposit</div>
-<div class="action"><span>⇄</span>Transfer</div>
-<div class="action"><span>↗</span>Withdraw</div>
-</div>
-
-<div class="section-title">Marketplace</div>
-<div class="card">
-<h3>🛒 Buy Digital Assets</h3>
-<p>Explore available digital assets and find your next deal.</p>
-</div>
-<div class="card">
-<h3>🏷️ Sell Your Assets</h3>
-<p>List your digital assets and connect with interested buyers.</p>
-</div>
-
-<div class="section-title">My Deals</div>
-<div class="card">
-<h3>Your Active Deals</h3>
-<p>Your deals will appear here when available.</p>
-</div>
-
-<div class="section-title">Recent Transactions</div>
-<div class="card">
-<h3>No transactions yet</h3>
-<p>Your transaction history will appear here.</p>
-</div>
-
-<div class="section-title">Account Protection</div>
-<div class="card protection">
-<h3>Secure Deal Experience</h3>
-<p>Keep your deal records and payment evidence safe. Demo mode is active. No real money is stored or transferred.</p>
+<div class="card hidden" id="dashboard">
+<h2>Welcome!</h2>
+<p id="welcome"></p>
+<p>Your Savera Khan account is active.</p>
+<button id="logout">Logout</button>
 </div>
 </main>
-<div class="footer">Deal Wallet © 2026</div>
+<footer>Savera Khan © 2026</footer>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+import {
+ getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword,
+ sendPasswordResetEmail, updateProfile, onAuthStateChanged, signOut
+} from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
+
+const firebaseConfig = {
+ apiKey: "AIzaSyDvNx0voMbWwDnzvqnznwlZhiOFmVS-hWA",
+ authDomain: "deal-wallet-198f9.firebaseapp.com",
+ projectId: "deal-wallet-198f9",
+ storageBucket: "deal-wallet-198f9.firebasestorage.app",
+ messagingSenderId: "373087969338",
+ appId: "1:373087969338:web:5620a7fe1f58c5c7741503"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const $ = id => document.getElementById(id);
+let loginMode = false;
+
+$("switch").onclick = () => {
+ loginMode = !loginMode;
+ $("signupForm").classList.toggle("hidden",loginMode);
+ $("loginForm").classList.toggle("hidden",!loginMode);
+ $("heading").textContent = loginMode ? "Welcome Back" : "Create Account";
+ $("switch").textContent = loginMode ? "New here? Create Account" : "Already have an account? Login";
+ $("forgot").classList.toggle("hidden",!loginMode);
+ $("message").textContent = "";
+};
+
+$("signupForm").onsubmit = async e => {
+ e.preventDefault();
+ $("message").textContent = "Creating account...";
+ try {
+  const result = await createUserWithEmailAndPassword(auth,$("email").value,$("password").value);
+  await updateProfile(result.user,{displayName:$("name").value.trim()});
+  $("message").textContent = "Account created successfully!";
+ } catch(error) {$("message").textContent = error.message;}
+};
+
+$("loginForm").onsubmit = async e => {
+ e.preventDefault();
+ $("message").textContent = "Logging in...";
+ try {
+  await signInWithEmailAndPassword(auth,$("loginEmail").value,$("loginPassword").value);
+ } catch(error) {$("message").textContent = error.message;}
+};
+
+$("forgot").onclick = async () => {
+ const email = $("loginEmail").value;
+ if(!email){$("message").textContent="Enter your email address first.";return;}
+ try {
+  await sendPasswordResetEmail(auth,email);
+  $("message").textContent="Password reset email sent.";
+ } catch(error) {$("message").textContent=error.message;}
+};
+
+$("logout").onclick = () => signOut(auth);
+
+onAuthStateChanged(auth,user => {
+ $("auth").classList.toggle("hidden",!!user);
+ $("dashboard").classList.toggle("hidden",!user);
+ if(user) $("welcome").textContent="Hello, "+(user.displayName || user.email);
+});
+</script>
 </body>
 </html>
